@@ -43,4 +43,4 @@ The look and shared markup come from the dirthaven.net site: `https://www.dirtha
 - Blur: exact Gaussian for sigma ≤ `EXACT_SIGMA_MAX` (2), 3-pass box approximation above. The exact path is O(sigma) per pixel: raising the cutoff makes scrubbing slow.
 - Canvases use `{ colorSpace: 'srgb' }`; hex bytes go into ImageData unchanged so exported PNG pixels equal the hex values.
 - The Claude browser pane throttles rAF to ~1 fps when hidden: time renders inside the callback, not between frames.
-- **Font sizes:** use `dh.css` role tokens (`var(--fs-body)`, `--fs-control`, `--fs-meta`, …), never raw px/rem. This app's larger tier is set on `:root` in `src/styles.css`. See the site's AGENTS.md.
+- **Font sizes:** use `dh.css` role tokens (`var(--fs-body)`, `--fs-control`, `--fs-meta`, …), never raw px/rem. See the site's AGENTS.md.

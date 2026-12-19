@@ -2,11 +2,6 @@
    The shared look (tokens, backdrop, strip, links, footer, cards, .app shell, .link-btn, inputs, .error)
    comes from https://www.dirthaven.net/dh.css, injected by vite.config.ts. */
 :root {
-  /* larger app tier of the shared type scale (dh.css) */
-  --fs-body: var(--fs-md);
-  --fs-control: var(--fs-lg);
-  --fs-control-sm: var(--fs-md);
-
   /* content is max 1500px; keep it inside the strip's solid core (~68%) */
   --strip-width: 2200px;
 }
