@@ -39,7 +39,8 @@
 
 
 /* ---------- Presets ---------- */
-.preset-list { display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
+/* one preset per line: a list, not a wrapped row */
+.preset-list { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
 .preset-list.user { margin-top: 0.4rem; }
 .link-btn.preset { font-size: var(--fs-control-sm); }
 .link-btn.preset.is-active { color: var(--link); }
