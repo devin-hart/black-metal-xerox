@@ -14,14 +14,14 @@
 - Export check: 3300×4383 PNG contained exactly the two hex colours at alpha 255; 99.7% of preview pixels matched the export sampled at the same spots.
 - Render cost at ~1.6 MP: ~55 ms for a grain/blur change, ~7 ms for threshold/colour.
 - Presets verified in the browser: presets apply, highlight, save, survive reload, delete; corrupt storage shows an error and is ignored.
-- Not deployed. Remote `origin` = github.com/devin-hart/black-metal-xerox (not pushed yet).
+- Deployed at https://xerox.dirthaven.net (Vercel, deploys on push to `main`). Remote `origin` = github.com/devin-hart/black-metal-xerox.
 
 ## Next Step
-Push to `origin`, create the Vercel project, point `xerox.dirthaven.net` at it.
+None queued. Next work comes from the dirthaven redesign (shared `dh.css`).
 
 ## Roadmap
 1. ~~Pipeline + UI per spec~~ (done)
-2. Deploy (Vercel, subdomain)
+2. ~~Deploy (Vercel, subdomain)~~ (done 2026-12-19)
 3. Optional: blog post / link on dirthaven.net
 4. Web Worker rendering: big exports freeze the tab for a few seconds
 5. Other ideas: halftone mode, toner streaks/edge burn, crop/rotate, text overlay, URL-shared settings, paste from clipboard, before/after split
