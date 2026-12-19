@@ -44,3 +44,5 @@ The look and shared markup come from the dirthaven.net site: `https://www.dirtha
 - Canvases use `{ colorSpace: 'srgb' }`; hex bytes go into ImageData unchanged so exported PNG pixels equal the hex values.
 - The Claude browser pane throttles rAF to ~1 fps when hidden: time renders inside the callback, not between frames.
 - **Font sizes:** use `dh.css` role tokens (`var(--fs-body)`, `--fs-control`, `--fs-meta`, …), never raw px/rem. See the site's AGENTS.md.
+
+- **SEO / link previews:** `index.html` has the canonical URL, Open Graph/Twitter tags and `WebApplication` JSON-LD. The preview image is hosted by the site (`dirthaven.net` repo, `public/images/og/xerox.jpg`); retake it there if the UI changes a lot. `public/robots.txt` allows everything.
