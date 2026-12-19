@@ -31,18 +31,36 @@
           </section>
 
           <section class="dh-card">
+            <h2 class="section-title">Presets</h2>
+            <div class="preset-list" id="builtin-presets"></div>
+            <div class="preset-list user" id="user-presets"></div>
+            <form class="save-row" id="save-form">
+              <input type="text" id="preset-name" placeholder="name this look" maxlength="40" spellcheck="false" aria-label="Preset name" />
+              <button class="link-btn" type="submit">[save]</button>
+            </form>
+          </section>
+
+          <section class="dh-card">
             <h2 class="section-title">Copier</h2>
             <label class="slider">
-              <span class="slider-head"><span>Threshold cutoff</span><output id="threshold-out">0.55</output></span>
+              <span class="slider-head"><span>Darkness</span><output id="threshold-out">0.55</output></span>
               <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.55" />
+              <span class="hint">How much of the image turns to ink</span>
             </label>
             <label class="slider">
-              <span class="slider-head"><span>Blob / blur radius</span><output id="blur-out">1.5</output></span>
+              <span class="slider-head"><span>Ink bleed</span><output id="blur-out">1.5</output></span>
               <input type="range" id="blur" min="0" max="10" step="0.1" value="1.5" />
+              <span class="hint">Melts fine detail into blobs</span>
             </label>
             <label class="slider">
-              <span class="slider-head"><span>Xerox grain</span><output id="noise-out">40</output></span>
+              <span class="slider-head"><span>Grain</span><output id="noise-out">40</output></span>
               <input type="range" id="noise" min="0" max="255" step="1" value="40" />
+              <span class="hint">Copier dirt and speckle</span>
+            </label>
+            <label class="slider">
+              <span class="slider-head"><span>Copy of a copy</span><output id="gens-out">1</output></span>
+              <input type="range" id="gens" min="1" max="8" step="1" value="1" />
+              <span class="hint">Re-copies the copy. Each pass eats more detail</span>
             </label>
           </section>
 

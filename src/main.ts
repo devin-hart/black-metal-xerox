@@ -1,8 +1,11 @@
 import './styles.css';
 import {
-  DEFAULTS, exportName, fitWithin, noiseField, parseHex, toHex, XeroxRenderer,
+  DEFAULTS, exportName, fitWithin, parseHex, toHex, XeroxRenderer,
   type RGB, type Settings,
 } from './logic/pipeline';
+import {
+  BUILTIN_PRESETS, checkName, parseUserPresets, settingsEqual, STORAGE_KEY, upsertPreset, type Preset,
+} from './logic/presets';
 
 const PREVIEW_MAX = 1600;
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
@@ -24,6 +27,12 @@ const ui = {
   blurOut: $<HTMLOutputElement>('blur-out'),
   noise: $<HTMLInputElement>('noise'),
   noiseOut: $<HTMLOutputElement>('noise-out'),
+  gens: $<HTMLInputElement>('gens'),
+  gensOut: $<HTMLOutputElement>('gens-out'),
+  builtinPresets: $<HTMLDivElement>('builtin-presets'),
+  userPresets: $<HTMLDivElement>('user-presets'),
+  saveForm: $<HTMLFormElement>('save-form'),
+  presetName: $<HTMLInputElement>('preset-name'),
   highlight: $<HTMLInputElement>('highlight'),
   highlightHex: $<HTMLInputElement>('highlight-hex'),
   shadow: $<HTMLInputElement>('shadow'),
@@ -51,7 +60,6 @@ interface Loaded {
   original: ImageData; // preview-size source, untouched
   processed: ImageData; // preview-size output
   renderer: XeroxRenderer;
-  field: Float32Array; // grain at preview size, reused for export
 }
 let img: Loaded | null = null;
 
@@ -112,7 +120,6 @@ async function load(file: File): Promise<void> {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bitmap, 0, 0, w, h);
   const original = ctx.getImageData(0, 0, w, h);
-  const field = noiseField(w, h);
 
   img?.bitmap.close();
   img = {
@@ -120,8 +127,7 @@ async function load(file: File): Promise<void> {
     bitmap,
     original,
     processed: new ImageData(w, h),
-    renderer: new XeroxRenderer(original.data, w, h, field, w, h),
-    field,
+    renderer: new XeroxRenderer(original.data, w, h, w, h),
   };
   ui.view.width = w;
   ui.view.height = h;
@@ -175,11 +181,14 @@ function syncControls(): void {
   ui.thresholdOut.value = settings.threshold.toFixed(2);
   ui.blurOut.value = settings.blurRadius.toFixed(1);
   ui.noiseOut.value = String(settings.noiseAmount);
+  ui.gens.value = String(settings.generations);
+  ui.gensOut.value = String(settings.generations);
   for (const key of ['highlight', 'shadow'] as const) {
     const hex = toHex(settings[key]);
     ui[key].value = hex.toLowerCase();
     if (document.activeElement !== ui[`${key}Hex`]) ui[`${key}Hex`].value = hex;
   }
+  markActivePreset();
 }
 
 function update(patch: Partial<Settings>): void {
@@ -191,6 +200,7 @@ function update(patch: Partial<Settings>): void {
 ui.threshold.addEventListener('input', () => update({ threshold: Number(ui.threshold.value) }));
 ui.blur.addEventListener('input', () => update({ blurRadius: Number(ui.blur.value) }));
 ui.noise.addEventListener('input', () => update({ noiseAmount: Number(ui.noise.value) }));
+ui.gens.addEventListener('input', () => update({ generations: Number(ui.gens.value) }));
 
 for (const key of ['highlight', 'shadow'] as const) {
   const picker = ui[key];
@@ -222,7 +232,7 @@ function toPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 
 async function exportPng(): Promise<void> {
   if (!img) return;
-  const { bitmap, field, name } = img;
+  const { bitmap, name } = img;
   const fw = img.original.width;
   const fh = img.original.height;
   const label = ui.download.textContent;
@@ -235,7 +245,7 @@ async function exportPng(): Promise<void> {
     ctx.drawImage(bitmap, 0, 0);
     const full = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
     const out = new ImageData(bitmap.width, bitmap.height);
-    new XeroxRenderer(full.data, bitmap.width, bitmap.height, field, fw, fh).render(settings, out.data);
+    new XeroxRenderer(full.data, bitmap.width, bitmap.height, fw, fh).render(settings, out.data);
     ctx.putImageData(out, 0, 0);
     const blob = await toPngBlob(canvas);
     const url = URL.createObjectURL(blob);
@@ -253,5 +263,78 @@ async function exportPng(): Promise<void> {
 }
 
 ui.download.addEventListener('click', () => void exportPng());
+
+// ---------- Presets ----------
+
+let userPresets: Preset[] = [];
+try {
+  userPresets = parseUserPresets(localStorage.getItem(STORAGE_KEY));
+} catch (e) {
+  showError(`Ignored your saved presets: ${(e as Error).message}. Saving a new preset will overwrite them.`);
+}
+
+function storeUserPresets(next: Preset[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch (e) {
+    showError(`Could not save presets in this browser: ${(e as Error).message}`);
+    return;
+  }
+  userPresets = next;
+  renderUserPresets();
+  markActivePreset();
+}
+
+function presetButton(p: Preset): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'link-btn preset';
+  b.textContent = `[${p.name}]`;
+  b.dataset.name = p.name;
+  b.addEventListener('click', () => update({ ...p.settings }));
+  return b;
+}
+
+function renderUserPresets(): void {
+  ui.userPresets.replaceChildren(...userPresets.map((p) => {
+    const row = document.createElement('span');
+    row.className = 'user-preset';
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'link-btn delete';
+    del.textContent = '[×]';
+    del.title = `Delete "${p.name}"`;
+    del.setAttribute('aria-label', `Delete preset ${p.name}`);
+    del.addEventListener('click', () => storeUserPresets(userPresets.filter((q) => q !== p)));
+    row.append(presetButton(p), del);
+    return row;
+  }));
+  ui.userPresets.hidden = userPresets.length === 0;
+}
+
+function markActivePreset(): void {
+  const all = [...BUILTIN_PRESETS, ...userPresets];
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.preset')) {
+    const p = all.find((q) => q.name === b.dataset.name);
+    b.classList.toggle('is-active', !!p && settingsEqual(p.settings, settings));
+  }
+}
+
+ui.builtinPresets.replaceChildren(...BUILTIN_PRESETS.map(presetButton));
+renderUserPresets();
+
+ui.saveForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let name: string;
+  try {
+    name = checkName(ui.presetName.value);
+  } catch (err) {
+    showError((err as Error).message);
+    return;
+  }
+  ui.error.hidden = true;
+  storeUserPresets(upsertPreset(userPresets, { name, settings: { ...settings } }));
+  ui.presetName.value = '';
+});
 
 syncControls();

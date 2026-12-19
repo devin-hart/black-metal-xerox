@@ -5,22 +5,28 @@
 
 **Pipeline (strict order, on a copy of the source):** Rec.709 luminance on sRGB values → additive zero-mean mono grain (`noiseAmount/255`, seeded Mulberry32, clamped) → separable Gaussian blur (`blurRadius` = sigma) → hard threshold (`L >= threshold` → highlight) → two-tone map, source alpha preserved.
 
-**Controls:** threshold 0–1 (0.55), blur 0–10 step 0.1 (1.5), grain 0–255 (40), highlight `#FFFFFF`, shadow `#000000` (picker + hex text), live preview toggle, reset, swap colors, download PNG (`xerox-<name>.png`, native resolution). Accepts PNG/JPG/WebP by picker or drop.
+**Controls** (UI label → code name): Darkness → threshold 0–1 (0.55), Ink bleed → blur 0–10 step 0.1 (1.5), Grain → noise 0–255 (40), Copy of a copy → generations 1–8 (1), highlight `#FFFFFF`, shadow `#000000` (picker + hex text), live preview toggle, reset, swap colors, download PNG (`xerox-<name>.png`, native resolution). Accepts PNG/JPG/WebP by picker or drop.
+
+**Generations:** each extra generation binarizes the previous result, applies a seeded misfeed (0.4% enlargement, ±0.25° rotation, ±0.2% shift; off-frame = paper), adds fresh grain (new seed), blurs, and re-thresholds at 0.5.
+
+**Presets:** built-ins Transilvanian, Fanzine, Blown-out, Murky, Bone & Blood (site bone #D9D2C5 on bleed #5E1A22). Presets set every control including Darkness. User presets save to localStorage; the preset matching the current settings is highlighted.
 
 ## Current Status
 - Working (verified in the browser pane with a 1100×1461 JPG and a 3300×4383 PNG): load by picker and drop, unsupported type error, all sliders, hex inputs (partial input ignored), swap, reset, live toggle, full-res export.
 - Export check: 3300×4383 PNG contained exactly the two hex colours at alpha 255; 99.7% of preview pixels matched the export sampled at the same spots.
-- Render cost at ~1.6 MP: ~55 ms for a grain/blur change, ~7 ms for threshold/colour.
-- Not deployed. No GitHub remote yet.
+- Render cost at ~1.6 MP: ~55 ms for a grain/blur change, ~7 ms for threshold/colour; each extra generation adds ~85 ms to grain/blur/threshold changes (8 generations ≈ 0.6–0.7 s).
+- Generations + presets verified in the browser: 4-generation export of 3300×4383 matched the preview on 99.3% of sampled pixels; presets apply, highlight, save, survive reload, delete; corrupt storage shows an error and is ignored.
+- Not deployed. Remote `origin` = github.com/devin-hart/black-metal-xerox (not pushed yet).
 
 ## Next Step
-Create the GitHub repo + Vercel project, point `xerox.dirthaven.net` at it.
+Push to `origin`, create the Vercel project, point `xerox.dirthaven.net` at it.
 
 ## Roadmap
 1. ~~Pipeline + UI per spec~~ (done)
 2. Deploy (Vercel, subdomain)
 3. Optional: blog post / link on dirthaven.net
-4. Optional: move rendering to a Web Worker if exports of very large images freeze the tab too long
+4. Web Worker rendering: high generation counts make Darkness scrubbing laggy (~0.6 s/frame at 8), and big exports freeze the tab
+5. Other ideas: halftone mode, toner streaks/edge burn, crop/rotate, text overlay, URL-shared settings, paste from clipboard, before/after split
 
 ## Decisions Log
 - **Vite + TS, no runtime deps** instead of a single hand-written HTML file: matches BlastForge tooling, output is still a static `dist/`.
@@ -30,6 +36,9 @@ Create the GitHub repo + Vercel project, point `xerox.dirthaven.net` at it.
 - **`toBlob` instead of `toDataURL`**: avoids a huge base64 string on large exports; same PNG bytes.
 - **Blur = exact Gaussian ≤ sigma 2, 3-pass box approximation above** (still separable, horizontal then vertical). The exact kernel cost ~130 ms/frame at sigma 4; the box path is ~30 ms regardless of radius.
 - **Hex input** accepts `#RRGGBB` or `RRGGBB`, any case; reverts to the current colour on blur.
+- **Copy passes threshold at 0.5**, not the user's Darkness: neutral erosion instead of compounding lighter/darker.
+- **Presets include Darkness**: looks differ mostly by it; dark photos need a nudge after applying.
+- **Plain-language slider labels** with one-line hints; code/storage names unchanged.
 - **Fonts** load from Google Fonts like the main site and BlastForge (the only external request; images never leave the tab).
 
 ## Dead Ends

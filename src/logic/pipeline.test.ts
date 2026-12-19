@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addNoise, boxesForGauss, DEFAULTS, exportName, fitWithin, gaussianBlur, luminance,
+  addNoise, applyDrift, binarize, boxesForGauss, DEFAULTS, driftFor, exportName, fitWithin, gaussianBlur, luminance,
   noiseField, parseHex, toHex, toneMap, XeroxRenderer,
 } from './pipeline';
 
@@ -91,19 +91,19 @@ describe('toneMap', () => {
 describe('XeroxRenderer', () => {
   it('threshold/colour changes reuse the cached grain (no flicker)', () => {
     const w = 32, h = 32, rgba = solid(w, h, 140);
-    const r = new XeroxRenderer(rgba, w, h, noiseField(w, h), w, h);
+    const r = new XeroxRenderer(rgba, w, h, w, h);
     const a = new Uint8ClampedArray(w * h * 4), b = new Uint8ClampedArray(w * h * 4);
     r.render(DEFAULTS, a);
     r.render({ ...DEFAULTS, highlight: [255, 0, 0] }, b);
     for (let j = 0; j < a.length; j += 4) expect(a[j] === 255).toBe(b[j] === 255 && b[j + 1] === 0);
     // A fresh renderer gives the identical result.
     const c = new Uint8ClampedArray(w * h * 4);
-    new XeroxRenderer(rgba, w, h, noiseField(w, h), w, h).render(DEFAULTS, c);
+    new XeroxRenderer(rgba, w, h, w, h).render(DEFAULTS, c);
     expect(c).toEqual(a);
   });
 
   it('rejects a buffer that does not match its size', () => {
-    expect(() => new XeroxRenderer(new Uint8ClampedArray(12), 2, 2, noiseField(2, 2), 2, 2)).toThrow(/expected 16/);
+    expect(() => new XeroxRenderer(new Uint8ClampedArray(12), 2, 2, 2, 2)).toThrow(/expected 16/);
   });
 });
 
@@ -125,5 +125,73 @@ describe('helpers', () => {
     expect(exportName('photo.jpg')).toBe('xerox-photo.png');
     expect(exportName('my.band.webp')).toBe('xerox-my.band.png');
     expect(exportName('noext')).toBe('xerox-noext.png');
+  });
+});
+
+describe('generations', () => {
+  // A soft radial blob: enough structure for copies to move and erode.
+  const blob = (w: number, h: number) => {
+    const px = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const d = Math.hypot((x + 0.5) / w - 0.5, (y + 0.5) / h - 0.5);
+      const v = Math.round(255 * Math.min(1, d * 2.2 + 0.15 * Math.sin(x * 0.7) * Math.cos(y * 0.5)));
+      px.set([v, v, v, 255], (y * w + x) * 4);
+    }
+    return px;
+  };
+  const run = (rgba: Uint8ClampedArray, w: number, h: number, fw: number, fh: number, generations: number) => {
+    const out = new Uint8ClampedArray(w * h * 4);
+    new XeroxRenderer(rgba, w, h, fw, fh).render({ ...DEFAULTS, generations }, out);
+    return out;
+  };
+
+  it('drift is seeded per generation and identity-safe', () => {
+    expect(driftFor(3)).toEqual(driftFor(3));
+    expect(driftFor(2)).not.toEqual(driftFor(3));
+    const src = new Float32Array(100).map((_, i) => (i % 7) / 7);
+    const same = applyDrift(src, 10, 10, { scale: 1, angle: 0, dx: 0, dy: 0 });
+    for (let i = 0; i < 100; i++) expect(same[i]).toBeCloseTo(src[i], 5);
+  });
+
+  it('area pulled in from outside the frame is paper', () => {
+    const out = applyDrift(new Float32Array(100), 10, 10, { scale: 1, angle: 0, dx: 0.5, dy: 0 });
+    expect(out[0]).toBe(1); // left half came from off-frame
+    expect(out[9]).toBe(0);
+  });
+
+  it('binarize is inclusive at the threshold', () => {
+    expect([...binarize(new Float32Array([0.49, 0.5, 0.9]), 0.5)]).toEqual([0, 1, 1]);
+  });
+
+  it('1 generation is unchanged from the single-pass pipeline; more generations differ and stay two-tone', () => {
+    const w = 64, h = 48, rgba = blob(w, h);
+    const one = run(rgba, w, h, w, h, 1);
+    const single = new Uint8ClampedArray(w * h * 4);
+    new XeroxRenderer(rgba, w, h, w, h).render(DEFAULTS, single);
+    expect(one).toEqual(single);
+    const four = run(rgba, w, h, w, h, 4);
+    expect(four).not.toEqual(one);
+    for (let j = 0; j < four.length; j += 4) expect([0, 255]).toContain(four[j]);
+    expect(run(rgba, w, h, w, h, 4)).toEqual(four); // deterministic
+  });
+
+  it('colour-only change after generations reuses the cached copies', () => {
+    const w = 40, h = 40, rgba = blob(w, h);
+    const r = new XeroxRenderer(rgba, w, h, w, h);
+    const a = new Uint8ClampedArray(w * h * 4), b = new Uint8ClampedArray(w * h * 4);
+    r.render({ ...DEFAULTS, generations: 3 }, a);
+    r.render({ ...DEFAULTS, generations: 3, highlight: [9, 9, 9] }, b);
+    for (let j = 0; j < a.length; j += 4) expect(a[j] === 255).toBe(b[j] === 9);
+  });
+
+  it('a 2× export of 4 generations matches the preview', () => {
+    const w = 80, h = 60, W = 160, H = 120;
+    const prev = run(blob(w, h), w, h, w, h, 4);
+    const big = run(blob(W, H), W, H, w, h, 4);
+    let agree = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (prev[(y * w + x) * 4] === big[((y * 2) * W + x * 2) * 4]) agree++;
+    }
+    expect(agree / (w * h)).toBeGreaterThan(0.95);
   });
 });
