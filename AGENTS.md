@@ -31,7 +31,7 @@ npm run build      # tsc --noEmit + vite build → dist/ (the check before commi
 - **Preview and export must match.** Grain fields are always generated at preview size (`fw×fh`, one per generation) and upsampled nearest-neighbour; blur sigma is multiplied by `XeroxRenderer.scale`; generation drift is in fractions of width/height. Never generate grain at export resolution.
 - Grain seeds are fixed (generation 1 = `NOISE_SEED`). Colour changes must only re-run `toneMap`. With 1 generation threshold is also tone-map only; with 2+ it re-runs the copy passes (~85 ms each at 1.6 MP).
 - Copy passes threshold at `COPY_THRESHOLD` (0.5), not the Darkness slider, so the image doesn't compound lighter/darker per generation.
-- Slider labels are plain language (Darkness, Ink bleed, Grain, Copy of a copy); code names stay `threshold`, `blurRadius`, `noiseAmount`, `generations`. Saved presets use the code names: renaming a field needs a new storage key or a migration.
+- UI labels are plain language (Darkness, Ink bleed, Grain, Copy of a copy, Paper, Ink); code names stay `threshold`, `blurRadius`, `noiseAmount`, `generations`, `highlight`, `shadow`. Saved presets use the code names: renaming a field needs a new storage key or a migration.
 - Blur: exact Gaussian for sigma ≤ `EXACT_SIGMA_MAX` (2), 3-pass box approximation above. The exact path is O(sigma) per pixel: raising the cutoff makes scrubbing slow.
 - Canvases use `{ colorSpace: 'srgb' }`; hex bytes go into ImageData unchanged so exported PNG pixels equal the hex values.
 - The Claude browser pane throttles rAF to ~1 fps when hidden: time renders inside the callback, not between frames.

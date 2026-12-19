@@ -5,7 +5,7 @@
 
 **Pipeline (strict order, on a copy of the source):** Rec.709 luminance on sRGB values → additive zero-mean mono grain (`noiseAmount/255`, seeded Mulberry32, clamped) → separable Gaussian blur (`blurRadius` = sigma) → hard threshold (`L >= threshold` → highlight) → two-tone map, source alpha preserved.
 
-**Controls** (UI label → code name): Darkness → threshold 0–1 (0.55), Ink bleed → blur 0–10 step 0.1 (1.5), Grain → noise 0–255 (40), Copy of a copy → generations 1–8 (1), highlight `#FFFFFF`, shadow `#000000` (picker + hex text), live preview toggle, reset, swap colors, download PNG (`xerox-<name>.png`, native resolution). Accepts PNG/JPG/WebP by picker or drop.
+**Controls** (UI label → code name): Darkness → threshold 0–1 (0.55), Ink bleed → blur 0–10 step 0.1 (1.5), Grain → noise 0–255 (40), Copy of a copy → generations 1–8 (1), Paper → highlight `#FFFFFF`, Ink → shadow `#000000` (picker + hex text), live preview toggle, reset, swap colors, download PNG (`xerox-<name>.png`, native resolution). Accepts PNG/JPG/WebP by picker or drop.
 
 **Generations:** each extra generation binarizes the previous result, applies a seeded misfeed (0.4% enlargement, ±0.25° rotation, ±0.2% shift; off-frame = paper), adds fresh grain (new seed), blurs, and re-thresholds at 0.5.
 
@@ -38,7 +38,7 @@ Push to `origin`, create the Vercel project, point `xerox.dirthaven.net` at it.
 - **Hex input** accepts `#RRGGBB` or `RRGGBB`, any case; reverts to the current colour on blur.
 - **Copy passes threshold at 0.5**, not the user's Darkness: neutral erosion instead of compounding lighter/darker.
 - **Presets include Darkness**: looks differ mostly by it; dark photos need a nudge after applying.
-- **Plain-language slider labels** with one-line hints; code/storage names unchanged.
+- **Plain-language labels**: sliders with one-line hints; colours are Paper (highlight) and Ink (shadow). Code/storage names unchanged.
 - **Fonts** load from Google Fonts like the main site and BlastForge (the only external request; images never leave the tab).
 
 ## Dead Ends
