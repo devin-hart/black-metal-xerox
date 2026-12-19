@@ -29,7 +29,7 @@ None queued. Next work comes from the dirthaven redesign (shared `dh.css`).
 ## Decisions Log
 - **Vite + TS, no runtime deps** instead of a single hand-written HTML file: matches BlastForge tooling, output is still a static `dist/`.
 - **Vercel subdomain** instead of Cloudflare/GitHub Pages: same as BlastForge.
-- **Site style over spec's "dark gray chrome"**: black strip, red bleed, `[bracket]` links, Special Elite, `.dh-card`.
+- **Site style over spec's "dark gray chrome"**: black strip, red bleed, `[bracket]` links, typewriter-mono titles, `.dh-card`.
 - **Preview/export parity**: grain generated at preview size and upsampled at export; blur sigma scaled by export/preview ratio. Sliders mean "at preview scale".
 - **`toBlob` instead of `toDataURL`**: avoids a huge base64 string on large exports; same PNG bytes.
 - **Blur = exact Gaussian ≤ sigma 2, 3-pass box approximation above** (still separable, horizontal then vertical). The exact kernel cost ~130 ms/frame at sigma 4; the box path is ~30 ms regardless of radius.
@@ -39,7 +39,7 @@ None queued. Next work comes from the dirthaven redesign (shared `dh.css`).
 - **Plain-language labels** (no hint text; the label is enough); colours are Paper (highlight) and Ink (shadow). Code/storage names unchanged.
 - **Shared stylesheet**: base look comes from `https://www.dirthaven.net/dh.css` (single source in the dirthaven.net repo); this repo keeps app-specific CSS only. Hosted file over a package: one site deploy restyles all apps.
 - **Footer from the site** (`<dh-footer>` via `/dh.js`): site links + © line, this app's own line in between.
-- **Fonts** load from Google Fonts like the main site and BlastForge (the only external request; images never leave the tab).
+- **No web fonts**: titles use system `"Courier New", Courier, monospace` via `--type` (Special Elite dropped 2026-12-19). The only external requests are the site's `dh.css`/`dh.js`; images never leave the tab.
 
 ## Dead Ends
 - Copy-of-a-copy generations (re-threshold with misfeed drift + fresh grain, up to 8 passes): changed ~4% of pixels at 4 passes, read as extra blur, cost ~85 ms per pass. Use Ink bleed instead.
