@@ -1,5 +1,5 @@
 /* Black Metal Xerox — app-specific styles only.
-   The shared look (tokens, backdrop, strip, links, footer, cards, .app shell, .link-btn, inputs, .error)
+   The shared look (tokens, backdrop, strip, links, labels, footer, .app shell, .link-btn, inputs, .error)
    comes from https://www.dirthaven.net/dh.css, injected by vite.config.ts. */
 :root {
   /* content is max 1500px; keep it inside the strip's solid core (~68%) */
@@ -9,7 +9,7 @@
 [hidden] { display: none !important; }
 
 .app { max-width: 1500px; }
-.link-btn:disabled:hover { color: var(--link); }
+.link-btn:disabled:hover { color: var(--fg-strong); }
 
 .meta { margin: 0.3rem 0 0; color: var(--muted); font-family: var(--mono); font-size: var(--fs-meta); word-break: break-all; }
 
@@ -20,7 +20,9 @@
   gap: 1rem;
   align-items: start;
 }
-.controls .dh-card:last-child { margin-bottom: 0; }
+/* no boxes: each control group is a label with a hairline, then its controls */
+.controls .dh-label { margin: 1.6rem 0 0.8rem; }
+.controls .band:first-child .dh-label { margin-top: 0.3rem; }
 
 /* ---------- Sliders ---------- */
 .slider { display: block; margin-bottom: 0.7rem; }
@@ -38,9 +40,9 @@
 
 /* ---------- Presets ---------- */
 .preset-list { display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
-.preset-list.user { margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px solid var(--rule); }
+.preset-list.user { margin-top: 0.4rem; }
 .link-btn.preset { font-size: var(--fs-control-sm); }
-.link-btn.preset.is-active { color: var(--fg-strong); }
+.link-btn.preset.is-active { color: var(--link); }
 .user-preset { display: inline-flex; align-items: baseline; gap: 0.15rem; }
 .link-btn.delete { font-size: var(--fs-meta); color: var(--muted); }
 .save-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
@@ -54,7 +56,7 @@
   width: 2.4rem;
   height: 1.8rem;
   padding: 0;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--rule);
   background: none;
   cursor: pointer;
 }
@@ -71,9 +73,8 @@
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  margin-bottom: 0;
   padding: 1rem;
-  background: var(--strip-edge);
+  background: var(--strip-edge); /* the one framed thing: a darker bed, no border */
 }
 #view {
   display: block;
@@ -91,9 +92,8 @@
   text-transform: uppercase;
   cursor: pointer;
   padding: 3rem;
-  border: 1px dashed var(--panel-border);
 }
-.empty:hover { color: var(--fg); }
+.empty:hover { color: var(--link); }
 .empty p { margin: 0; }
 .empty .empty-sub { font-size: var(--fs-label); margin-top: 0.4rem; }
 

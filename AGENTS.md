@@ -23,7 +23,7 @@ npm run build      # tsc --noEmit + vite build → dist/ (the check before commi
 | `index.html` | All markup (controls sidebar, stage, footer). Element ids are looked up in `main.ts`. |
 | `src/logic/pipeline.ts` | Pure pipeline: luminance → seeded grain → blur → threshold → two-tone; `XeroxRenderer` (caches grain+blur), hex/filename helpers. |
 | `src/logic/presets.ts` | Built-in presets, user-preset validation/parsing (localStorage key `xerox.presets.v1`), `settingsEqual`. |
-| `src/main.ts` | UI wiring: load/drop, preview at ≤1600px, rAF-throttled redraw, presets card, full-res export. |
+| `src/main.ts` | UI wiring: load/drop, preview at ≤1600px, rAF-throttled redraw, presets, full-res export. Presets render into the Presets section. |
 | `src/styles.css` | App-specific styles only (layout, sliders, presets, stage). Shared look: see *Shared styles*. |
 | `vite.config.ts` | `dirthaven` plugin: injects the shared `dh.css` and `dh.js`. |
 

@@ -20,15 +20,15 @@
 
       <div class="layout">
         <aside class="controls">
-          <section class="dh-card">
-            <h2 class="section-title">Image</h2>
+          <section class="band">
+            <h2 class="dh-label"><span>Image</span></h2>
             <button class="link-btn" id="browse" type="button">[open image]</button>
             <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
             <p class="meta" id="meta">no image loaded</p>
           </section>
 
-          <section class="dh-card">
-            <h2 class="section-title">Presets</h2>
+          <section class="band">
+            <h2 class="dh-label"><span>Presets</span></h2>
             <div class="preset-list" id="builtin-presets"></div>
             <div class="preset-list user" id="user-presets"></div>
             <form class="save-row" id="save-form">
@@ -37,8 +37,8 @@
             </form>
           </section>
 
-          <section class="dh-card">
-            <h2 class="section-title">Copier</h2>
+          <section class="band">
+            <h2 class="dh-label"><span>Copier</span></h2>
             <label class="slider">
               <span class="slider-head"><span>Darkness</span><output id="threshold-out">0.55</output></span>
               <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.55" />
@@ -53,8 +53,8 @@
             </label>
           </section>
 
-          <section class="dh-card">
-            <h2 class="section-title">Toner</h2>
+          <section class="band">
+            <h2 class="dh-label"><span>Toner</span></h2>
             <div class="color-row">
               <span class="color-label">Paper</span>
               <input type="color" id="highlight" value="#ffffff" aria-label="Paper colour picker" />
@@ -67,7 +67,8 @@
             </div>
           </section>
 
-          <section class="dh-card">
+          <section class="band">
+            <h2 class="dh-label"><span>Output</span></h2>
             <label class="check"><input type="checkbox" id="live" checked /><span>Live preview</span></label>
             <div class="actions">
               <button class="link-btn" id="reset" type="button">[reset]</button>
@@ -79,7 +80,7 @@
           </section>
         </aside>
 
-        <main class="stage dh-card" id="stage">
+        <main class="stage" id="stage">
           <canvas id="view" hidden></canvas>
           <div class="empty" id="empty">
             <p>drop an image here</p>
