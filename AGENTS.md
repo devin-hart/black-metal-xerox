@@ -21,7 +21,7 @@ npm run build      # tsc --noEmit + vite build → dist/ (the check before commi
 | :--- | :--- |
 | `SPEC.md` | Original spec summary, status, decisions. Source of truth. |
 | `index.html` | All markup (controls sidebar, stage, footer). Element ids are looked up in `main.ts`. |
-| `src/logic/pipeline.ts` | Pure pipeline: luminance → seeded grain → blur → threshold → two-tone, plus copy-of-a-copy generations (drift → fresh grain → blur → re-threshold); `XeroxRenderer` (caches first pass and copies), hex/filename helpers. |
+| `src/logic/pipeline.ts` | Pure pipeline: luminance → seeded grain → blur → threshold → two-tone; `XeroxRenderer` (caches grain+blur), hex/filename helpers. |
 | `src/logic/presets.ts` | Built-in presets, user-preset validation/parsing (localStorage key `xerox.presets.v1`), `settingsEqual`. |
 | `src/main.ts` | UI wiring: load/drop, preview at ≤1600px, rAF-throttled redraw, presets card, full-res export. |
 | `src/styles.css` | App-specific styles only (layout, sliders, presets, stage). Shared look: see *Shared styles*. |
@@ -37,10 +37,9 @@ The look comes from `https://www.dirthaven.net/dh.css`. **Single source: `public
 
 ## Gotchas
 - **Never mutate the source pixels.** The renderer reads `original.data` and writes into a separate buffer.
-- **Preview and export must match.** Grain fields are always generated at preview size (`fw×fh`, one per generation) and upsampled nearest-neighbour; blur sigma is multiplied by `XeroxRenderer.scale`; generation drift is in fractions of width/height. Never generate grain at export resolution.
-- Grain seeds are fixed (generation 1 = `NOISE_SEED`). Colour changes must only re-run `toneMap`. With 1 generation threshold is also tone-map only; with 2+ it re-runs the copy passes (~85 ms each at 1.6 MP).
-- Copy passes threshold at `COPY_THRESHOLD` (0.5), not the Darkness slider, so the image doesn't compound lighter/darker per generation.
-- UI labels are plain language (Darkness, Ink bleed, Grain, Copy of a copy, Paper, Ink); code names stay `threshold`, `blurRadius`, `noiseAmount`, `generations`, `highlight`, `shadow`. Saved presets use the code names: renaming a field needs a new storage key or a migration.
+- **Preview and export must match.** The grain field is always generated at preview size (`fw×fh`) and upsampled nearest-neighbour; blur sigma is multiplied by `XeroxRenderer.scale`. Never generate grain at export resolution.
+- Grain seed is fixed (`NOISE_SEED`). Threshold/colour changes must only re-run `toneMap` (cache key = grain + blur).
+- UI labels are plain language (Darkness, Ink bleed, Grain, Paper, Ink); code names stay `threshold`, `blurRadius`, `noiseAmount`, `highlight`, `shadow`. Saved presets use the code names: renaming a field needs a new storage key or a migration. Unknown stored fields (old `generations`) are dropped on load.
 - Blur: exact Gaussian for sigma ≤ `EXACT_SIGMA_MAX` (2), 3-pass box approximation above. The exact path is O(sigma) per pixel: raising the cutoff makes scrubbing slow.
 - Canvases use `{ colorSpace: 'srgb' }`; hex bytes go into ImageData unchanged so exported PNG pixels equal the hex values.
 - The Claude browser pane throttles rAF to ~1 fps when hidden: time renders inside the callback, not between frames.

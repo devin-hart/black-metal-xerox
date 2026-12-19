@@ -1,5 +1,5 @@
 // Built-in looks plus user presets (stored as JSON in localStorage by main.ts).
-import { MAX_GENERATIONS, type RGB, type Settings } from './pipeline';
+import type { RGB, Settings } from './pipeline';
 
 export interface Preset {
   name: string;
@@ -10,12 +10,12 @@ const WHITE: RGB = [255, 255, 255];
 const BLACK: RGB = [0, 0, 0];
 
 export const BUILTIN_PRESETS: readonly Preset[] = [
-  { name: 'Transilvanian', settings: { threshold: 0.5, blurRadius: 1.2, noiseAmount: 45, generations: 2, highlight: WHITE, shadow: BLACK } },
-  { name: 'Fanzine', settings: { threshold: 0.55, blurRadius: 0.8, noiseAmount: 80, generations: 3, highlight: WHITE, shadow: BLACK } },
-  { name: 'Blown-out', settings: { threshold: 0.35, blurRadius: 2.5, noiseAmount: 60, generations: 1, highlight: WHITE, shadow: BLACK } },
-  { name: 'Murky', settings: { threshold: 0.65, blurRadius: 3.5, noiseAmount: 30, generations: 4, highlight: WHITE, shadow: BLACK } },
+  { name: 'Transilvanian', settings: { threshold: 0.5, blurRadius: 1.8, noiseAmount: 45, highlight: WHITE, shadow: BLACK } },
+  { name: 'Fanzine', settings: { threshold: 0.55, blurRadius: 2.8, noiseAmount: 80, highlight: WHITE, shadow: BLACK } },
+  { name: 'Blown-out', settings: { threshold: 0.35, blurRadius: 2.5, noiseAmount: 60, highlight: WHITE, shadow: BLACK } },
+  { name: 'Murky', settings: { threshold: 0.65, blurRadius: 5.5, noiseAmount: 30, highlight: WHITE, shadow: BLACK } },
   // dirthaven.net bone text on the site's blood-red bleed.
-  { name: 'Bone & Blood', settings: { threshold: 0.55, blurRadius: 1.5, noiseAmount: 40, generations: 2, highlight: [0xd9, 0xd2, 0xc5], shadow: [0x5e, 0x1a, 0x22] } },
+  { name: 'Bone & Blood', settings: { threshold: 0.55, blurRadius: 2.1, noiseAmount: 40, highlight: [0xd9, 0xd2, 0xc5], shadow: [0x5e, 0x1a, 0x22] } },
 ];
 
 export const STORAGE_KEY = 'xerox.presets.v1';
@@ -23,7 +23,6 @@ export const MAX_NAME = 40;
 
 export function settingsEqual(a: Settings, b: Settings): boolean {
   return a.threshold === b.threshold && a.blurRadius === b.blurRadius && a.noiseAmount === b.noiseAmount
-    && a.generations === b.generations
     && a.highlight.every((v, i) => v === b.highlight[i]) && a.shadow.every((v, i) => v === b.shadow[i]);
 }
 
@@ -44,13 +43,10 @@ function rgb(x: unknown, field: string): RGB {
 export function validateSettings(x: unknown): Settings {
   if (typeof x !== 'object' || x === null) throw new Error('settings must be an object');
   const o = x as Record<string, unknown>;
-  const generations = num(o.generations, 1, MAX_GENERATIONS, 'generations');
-  if (!Number.isInteger(generations)) throw new Error(`"generations" must be a whole number, got ${generations}`);
   return {
     threshold: num(o.threshold, 0, 1, 'threshold'),
     blurRadius: num(o.blurRadius, 0, 10, 'blurRadius'),
     noiseAmount: num(o.noiseAmount, 0, 255, 'noiseAmount'),
-    generations,
     highlight: rgb(o.highlight, 'highlight'),
     shadow: rgb(o.shadow, 'shadow'),
   };
@@ -67,7 +63,10 @@ export function checkName(raw: string): string {
   return name;
 }
 
-/** Parses stored user presets. null (nothing stored) → []. Anything malformed throws. */
+/**
+ * Parses stored user presets. null (nothing stored) → []. Anything malformed throws.
+ * Unknown fields are dropped: presets saved before "copy of a copy" was removed carry `generations`.
+ */
 export function parseUserPresets(raw: string | null): Preset[] {
   if (raw === null) return [];
   let data: unknown;

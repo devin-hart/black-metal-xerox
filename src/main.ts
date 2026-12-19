@@ -27,8 +27,6 @@ const ui = {
   blurOut: $<HTMLOutputElement>('blur-out'),
   noise: $<HTMLInputElement>('noise'),
   noiseOut: $<HTMLOutputElement>('noise-out'),
-  gens: $<HTMLInputElement>('gens'),
-  gensOut: $<HTMLOutputElement>('gens-out'),
   builtinPresets: $<HTMLDivElement>('builtin-presets'),
   userPresets: $<HTMLDivElement>('user-presets'),
   saveForm: $<HTMLFormElement>('save-form'),
@@ -181,8 +179,6 @@ function syncControls(): void {
   ui.thresholdOut.value = settings.threshold.toFixed(2);
   ui.blurOut.value = settings.blurRadius.toFixed(1);
   ui.noiseOut.value = String(settings.noiseAmount);
-  ui.gens.value = String(settings.generations);
-  ui.gensOut.value = String(settings.generations);
   for (const key of ['highlight', 'shadow'] as const) {
     const hex = toHex(settings[key]);
     ui[key].value = hex.toLowerCase();
@@ -200,7 +196,6 @@ function update(patch: Partial<Settings>): void {
 ui.threshold.addEventListener('input', () => update({ threshold: Number(ui.threshold.value) }));
 ui.blur.addEventListener('input', () => update({ blurRadius: Number(ui.blur.value) }));
 ui.noise.addEventListener('input', () => update({ noiseAmount: Number(ui.noise.value) }));
-ui.gens.addEventListener('input', () => update({ generations: Number(ui.gens.value) }));
 
 for (const key of ['highlight', 'shadow'] as const) {
   const picker = ui[key];
