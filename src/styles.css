@@ -1,6 +1,6 @@
 /* Black Metal Xerox — app-specific styles only.
    The shared look (tokens, backdrop, strip, links, footer, cards, .app shell, .link-btn, inputs, .error)
-   comes from https://dirthaven.net/dh.css, injected by vite.config.ts. */
+   comes from https://www.dirthaven.net/dh.css, injected by vite.config.ts. */
 :root {
   /* content is max 1500px; keep it inside the strip's solid core (~68%) */
   --strip-width: 2200px;

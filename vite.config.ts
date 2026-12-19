@@ -3,7 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 // Shared dirthaven.net stylesheet (single source: dirthaven.net repo, public/dh.css).
 // Build → production URL. Dev → the local site dev server if it's running, else production.
 // Override either with DH_CSS=<url> in the shell.
-const DH_CSS_PROD = 'https://dirthaven.net/dh.css';
+const DH_CSS_PROD = 'https://www.dirthaven.net/dh.css';
 const DH_CSS_LOCAL = 'http://localhost:4321/dh.css';
 
 function dhCss(serve: boolean, override: string | undefined): Plugin {
