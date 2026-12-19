@@ -22,7 +22,7 @@ None queued. Next work comes from the dirthaven redesign (shared `dh.css`).
 ## Roadmap
 1. ~~Pipeline + UI per spec~~ (done)
 2. ~~Deploy (Vercel, subdomain)~~ (done 2026-12-19)
-3. Optional: blog post / link on dirthaven.net
+3. ~~Blog post on dirthaven.net~~ (done 2026-12-19: https://www.dirthaven.net/blog/black-metal-xerox)
 4. Web Worker rendering: big exports freeze the tab for a few seconds
 5. Other ideas: halftone mode, toner streaks/edge burn, crop/rotate, text overlay, URL-shared settings, paste from clipboard, before/after split
 
