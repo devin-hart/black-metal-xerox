@@ -24,7 +24,16 @@ npm run build      # tsc --noEmit + vite build → dist/ (the check before commi
 | `src/logic/pipeline.ts` | Pure pipeline: luminance → seeded grain → blur → threshold → two-tone, plus copy-of-a-copy generations (drift → fresh grain → blur → re-threshold); `XeroxRenderer` (caches first pass and copies), hex/filename helpers. |
 | `src/logic/presets.ts` | Built-in presets, user-preset validation/parsing (localStorage key `xerox.presets.v1`), `settingsEqual`. |
 | `src/main.ts` | UI wiring: load/drop, preview at ≤1600px, rAF-throttled redraw, presets card, full-res export. |
-| `src/styles.css` | dirthaven.net look; tokens copied from BlastForge `src/styles.css`. |
+| `src/styles.css` | App-specific styles only (layout, sliders, presets, stage). Shared look: see *Shared styles*. |
+| `vite.config.ts` | `dhCss` plugin: injects the shared `dh.css` link. |
+
+## Shared styles (dh.css)
+The look comes from `https://dirthaven.net/dh.css`. **Single source: `public/dh.css` in the dirthaven.net repo.** Don't copy its rules here; change them there.
+- `vite.config.ts` (`dhCss` plugin) injects the `<link>` as the first stylesheet. Build → production URL. Dev → `http://localhost:4321/dh.css` if the dirthaven.net dev server is running, else production (the dev log says which). Override: `DH_CSS=<url> npm run dev`.
+- A `dh.css` change goes live here when the *site* deploys, with no deploy of this app. If this app needs a new shared rule, deploy the site first.
+- `src/styles.css` holds app-specific rules only, and beats `dh.css` on equal specificity (loads after it). The app-shell rules in `dh.css` use `:where(.app)` (zero specificity), so a plain class here always wins.
+- `--strip-width: 2200px` on `:root` keeps the max-1500px content inside the strip's solid core (~68% of the width). Change both together.
+- Footer uses the site markup: `footer.site-footer > ul.footer-links > li`, extra text in `.footer-credit`.
 
 ## Gotchas
 - **Never mutate the source pixels.** The renderer reads `original.data` and writes into a separate buffer.
