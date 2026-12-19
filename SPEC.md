@@ -38,7 +38,7 @@ Push to `origin`, create the Vercel project, point `xerox.dirthaven.net` at it.
 - **Hex input** accepts `#RRGGBB` or `RRGGBB`, any case; reverts to the current colour on blur.
 - **Copy passes threshold at 0.5**, not the user's Darkness: neutral erosion instead of compounding lighter/darker.
 - **Presets include Darkness**: looks differ mostly by it; dark photos need a nudge after applying.
-- **Plain-language labels**: sliders with one-line hints; colours are Paper (highlight) and Ink (shadow). Code/storage names unchanged.
+- **Plain-language labels** (no hint text; the label is enough); colours are Paper (highlight) and Ink (shadow). Code/storage names unchanged.
 - **Fonts** load from Google Fonts like the main site and BlastForge (the only external request; images never leave the tab).
 
 ## Dead Ends

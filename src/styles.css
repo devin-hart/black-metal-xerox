@@ -121,7 +121,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 .slider output { font-family: var(--mono); font-size: 0.9rem; color: var(--fg-strong); }
 .slider input { width: 100%; margin: 0.2rem 0 0; accent-color: var(--link); }
 
-.slider .hint { display: block; color: var(--muted); font-size: 0.75rem; line-height: 1.3; opacity: 0.8; }
 
 /* ---------- Presets ---------- */
 .preset-list { display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
