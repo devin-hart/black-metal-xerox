@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Black Metal Xerox — Photocopier Threshold Art</title>
+    <meta name="description" content="Turn any image into raw black metal photocopy art. Runs in your browser; nothing is uploaded." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <h1 class="logo">Black Metal Xerox</h1>
+        <p class="tagline">Photocopier threshold art. Runs in your browser; nothing is uploaded.</p>
+      </header>
+
+      <div class="error" id="error" role="alert" hidden>
+        <span id="error-text"></span>
+        <button class="link-btn" id="error-close" type="button">[dismiss]</button>
+      </div>
+
+      <div class="layout">
+        <aside class="controls">
+          <section class="dh-card">
+            <h2 class="section-title">Image</h2>
+            <button class="link-btn" id="browse" type="button">[open image]</button>
+            <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+            <p class="meta" id="meta">no image loaded</p>
+          </section>
+
+          <section class="dh-card">
+            <h2 class="section-title">Copier</h2>
+            <label class="slider">
+              <span class="slider-head"><span>Threshold cutoff</span><output id="threshold-out">0.55</output></span>
+              <input type="range" id="threshold" min="0" max="1" step="0.01" value="0.55" />
+            </label>
+            <label class="slider">
+              <span class="slider-head"><span>Blob / blur radius</span><output id="blur-out">1.5</output></span>
+              <input type="range" id="blur" min="0" max="10" step="0.1" value="1.5" />
+            </label>
+            <label class="slider">
+              <span class="slider-head"><span>Xerox grain</span><output id="noise-out">40</output></span>
+              <input type="range" id="noise" min="0" max="255" step="1" value="40" />
+            </label>
+          </section>
+
+          <section class="dh-card">
+            <h2 class="section-title">Toner</h2>
+            <div class="color-row">
+              <span class="color-label">Highlight</span>
+              <input type="color" id="highlight" value="#ffffff" aria-label="Highlight colour picker" />
+              <input type="text" id="highlight-hex" value="#FFFFFF" maxlength="7" spellcheck="false" aria-label="Highlight hex" />
+            </div>
+            <div class="color-row">
+              <span class="color-label">Shadow</span>
+              <input type="color" id="shadow" value="#000000" aria-label="Shadow colour picker" />
+              <input type="text" id="shadow-hex" value="#000000" maxlength="7" spellcheck="false" aria-label="Shadow hex" />
+            </div>
+          </section>
+
+          <section class="dh-card">
+            <label class="check"><input type="checkbox" id="live" checked /><span>Live preview</span></label>
+            <div class="actions">
+              <button class="link-btn" id="reset" type="button">[reset]</button>
+              <span class="pipe">|</span>
+              <button class="link-btn" id="swap" type="button">[swap colors]</button>
+              <span class="pipe">|</span>
+              <button class="link-btn" id="download" type="button" disabled>[download png]</button>
+            </div>
+          </section>
+        </aside>
+
+        <main class="stage dh-card" id="stage">
+          <canvas id="view" hidden></canvas>
+          <div class="empty" id="empty">
+            <p>drop an image here</p>
+            <p class="empty-sub">png · jpg · webp</p>
+          </div>
+          <div class="drop-overlay">drop to load</div>
+        </main>
+      </div>
+
+      <footer class="app-footer">
+        <a href="https://dirthaven.net">[dirthaven.net]</a>
+        <span class="pipe">|</span>
+        <a href="https://drums.dirthaven.net">[blastforge]</a>
+        <span class="pipe">|</span>
+        <span>no uploads, no tracking: your image never leaves this tab</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
