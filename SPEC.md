@@ -38,6 +38,7 @@ None queued. Next work comes from the dirthaven redesign (shared `dh.css`).
 - **"Copy of a copy" removed** (2026-12-19): little visible effect, ~85 ms per pass on every slider change. Presets retuned by matching the old copy-pass output on a test photo; the passes behaved like extra ink bleed: Transilvanian blur 1.2→1.8, Fanzine 0.8→2.8, Murky 3.5→5.5, Bone & Blood 1.5→2.1 (94.9–98.7% pixel match).
 - **Plain-language labels** (no hint text; the label is enough); colours are Paper (highlight) and Ink (shadow). Code/storage names unchanged.
 - **Shared stylesheet**: base look comes from `https://www.dirthaven.net/dh.css` (single source in the dirthaven.net repo); this repo keeps app-specific CSS only. Hosted file over a package: one site deploy restyles all apps.
+- **Footer from the site** (`<dh-footer>` via `/dh.js`): site links + © line, this app's own line in between.
 - **Fonts** load from Google Fonts like the main site and BlastForge (the only external request; images never leave the tab).
 
 ## Dead Ends

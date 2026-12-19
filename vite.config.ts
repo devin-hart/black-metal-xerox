@@ -1,36 +1,40 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-// Shared dirthaven.net stylesheet (single source: dirthaven.net repo, public/dh.css).
-// Build → production URL. Dev → the local site dev server if it's running, else production.
-// Override either with DH_CSS=<url> in the shell.
-const DH_CSS_PROD = 'https://www.dirthaven.net/dh.css';
-const DH_CSS_LOCAL = 'http://localhost:4321/dh.css';
+// Shared dirthaven.net look and templates (single source: the dirthaven.net repo).
+// Injects dh.css (styles) and dh.js (<dh-footer>) from the site.
+// Build → production. Dev → the local site dev server if it's running, else production.
+// Override either with DH_ORIGIN=<origin> in the shell.
+const DH_PROD = 'https://www.dirthaven.net';
+const DH_LOCAL = 'http://localhost:4321';
 
-function dhCss(serve: boolean, override: string | undefined): Plugin {
-  let lastHref = '';
+function dirthaven(serve: boolean, override: string | undefined): Plugin {
+  let lastOrigin = '';
   return {
-    name: 'dirthaven-dh-css',
+    name: 'dirthaven-shared',
     async transformIndexHtml() {
-      let href = override || DH_CSS_PROD;
+      let origin = override || DH_PROD;
       let note = '';
       if (serve && !override) {
         try {
-          const res = await fetch(DH_CSS_LOCAL, { signal: AbortSignal.timeout(500) });
-          if (res.ok) href = DH_CSS_LOCAL;
+          const res = await fetch(`${DH_LOCAL}/dh.css`, { signal: AbortSignal.timeout(500) });
+          if (res.ok) origin = DH_LOCAL;
           else note = ` (local site answered ${res.status})`;
         } catch (e) {
-          note = ` (site dev server not reachable at ${DH_CSS_LOCAL}: ${(e as Error).message})`;
+          note = ` (site dev server not reachable at ${DH_LOCAL}: ${(e as Error).message})`;
         }
       }
-      if (href !== lastHref) {
-        console.info(`[dh-css] using ${href}${note}`);
-        lastHref = href;
+      if (origin !== lastOrigin) {
+        console.info(`[dirthaven] using ${origin}/dh.css and /dh.js${note}`);
+        lastOrigin = origin;
       }
-      return [{ tag: 'link', attrs: { rel: 'stylesheet', href }, injectTo: 'head-prepend' }];
+      return [
+        { tag: 'link', attrs: { rel: 'stylesheet', href: `${origin}/dh.css` }, injectTo: 'head-prepend' },
+        { tag: 'script', attrs: { src: `${origin}/dh.js`, defer: true }, injectTo: 'head' },
+      ];
     },
   };
 }
 
 export default defineConfig(({ command, mode }) => ({
-  plugins: [dhCss(command === 'serve', loadEnv(mode, '.', 'DH_').DH_CSS)],
+  plugins: [dirthaven(command === 'serve', loadEnv(mode, '.', 'DH_').DH_ORIGIN)],
 }));

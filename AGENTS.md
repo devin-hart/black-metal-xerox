@@ -25,15 +25,15 @@ npm run build      # tsc --noEmit + vite build → dist/ (the check before commi
 | `src/logic/presets.ts` | Built-in presets, user-preset validation/parsing (localStorage key `xerox.presets.v1`), `settingsEqual`. |
 | `src/main.ts` | UI wiring: load/drop, preview at ≤1600px, rAF-throttled redraw, presets card, full-res export. |
 | `src/styles.css` | App-specific styles only (layout, sliders, presets, stage). Shared look: see *Shared styles*. |
-| `vite.config.ts` | `dhCss` plugin: injects the shared `dh.css` link. |
+| `vite.config.ts` | `dirthaven` plugin: injects the shared `dh.css` and `dh.js`. |
 
-## Shared styles (dh.css)
-The look comes from `https://www.dirthaven.net/dh.css`. **Single source: `public/dh.css` in the dirthaven.net repo.** Don't copy its rules here; change them there.
-- `vite.config.ts` (`dhCss` plugin) injects the `<link>` as the first stylesheet. Build → production URL. Dev → `http://localhost:4321/dh.css` if the dirthaven.net dev server is running, else production (the dev log says which). Override: `DH_CSS=<url> npm run dev`.
-- A `dh.css` change goes live here when the *site* deploys, with no deploy of this app. If this app needs a new shared rule, deploy the site first.
+## Shared styles and templates (dh.css, dh.js)
+The look and shared markup come from the dirthaven.net site: `https://www.dirthaven.net/dh.css` (styles) and `/dh.js` (custom elements such as `<dh-footer>`). **Single source: the dirthaven.net repo** (`public/dh.css`, `src/pages/dh.js.ts`, `src/data/footer.ts`). Don't copy their rules or markup here; change them there.
+- `vite.config.ts` (`dirthaven` plugin) injects `dh.css` as the first stylesheet and `dh.js` as a deferred script. Build → production. Dev → `http://localhost:4321` if the dirthaven.net dev server is running, else production (the dev log says which). Override: `DH_ORIGIN=<origin> npm run dev`.
+- A change to either goes live here when the *site* deploys, with no deploy of this app. If this app needs a new shared rule or element, deploy the site first.
 - `src/styles.css` holds app-specific rules only, and beats `dh.css` on equal specificity (loads after it). The app-shell rules in `dh.css` use `:where(.app)` (zero specificity), so a plain class here always wins.
 - `--strip-width: 2200px` on `:root` keeps the max-1500px content inside the strip's solid core (~68% of the width). Change both together.
-- Footer uses the site markup: `footer.site-footer > ul.footer-links > li`, extra text in `.footer-credit`.
+- Footer: `<dh-footer>` renders the site's links and © line. This app's own line goes inside it as `<div class="footer-credit">…</div>`; edit the links in the site repo, not here.
 
 ## Gotchas
 - **Never mutate the source pixels.** The renderer reads `original.data` and writes into a separate buffer.
